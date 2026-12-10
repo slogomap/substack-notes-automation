@@ -1,5 +1,6 @@
 
 
+
 import fs from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { GoogleGenAI } from "@google/genai";
@@ -189,58 +190,37 @@ try {
     timeout: 60000
   });
 
-  if (/\/(sign-in|login)/i.test(page.url())) {
-    throw new Error("Substack session expired or login required.");
-  }
+  console.log("=== SUBSTACK PAGE DIAGNOSTIC ===");
+  console.log("PAGE URL:", page.url());
+  console.log("PAGE TITLE:", await page.title());
 
-  const editor = page.getByRole("textbox", {
-    name: "What's on your mind?"
-  });
-
-  if (await editor.count() === 0) {
-    await page.getByRole("button", {
-      name: "New post"
-    }).click();
-
-    await editor.waitFor({
-      state: "visible",
-      timeout: 15000
-    });
-  }
-
-  await editor.fill(note);
-
-  const postButton = page.getByRole("button", {
-    name: "Post",
-    exact: true
-  });
-
-  await postButton.waitFor({
-    state: "visible",
-    timeout: 15000
-  });
-
-  console.log("Publishing Note...");
-
-  await postButton.click();
-
-  await editor.waitFor({
-    state: "hidden",
-    timeout: 20000
-  });
-
-  history.push({
-    note,
-    postedAt: new Date().toISOString()
-  });
-
-  fs.writeFileSync(
-    historyPath,
-    JSON.stringify(history, null, 2),
-    "utf8"
+  const buttons = await page.locator("button").evaluateAll(elements =>
+    elements
+      .filter(element => element.getClientRects().length > 0)
+      .map(element => ({
+        text: element.innerText.trim(),
+        label: element.getAttribute("aria-label")
+      }))
   );
 
-  console.log("Note published and history saved.");
+  const textboxes = await page.locator(
+    '[role="textbox"], textarea, input'
+  ).evaluateAll(elements =>
+    elements
+      .filter(element => element.getClientRects().length > 0)
+      .map(element => ({
+        tag: element.tagName,
+        placeholder: element.getAttribute("placeholder"),
+        label: element.getAttribute("aria-label")
+      }))
+  );
+
+  console.log("VISIBLE BUTTONS:", JSON.stringify(buttons));
+  console.log("VISIBLE TEXTBOXES:", JSON.stringify(textboxes));
+
+  throw new Error(
+    "Diagnostic completed intentionally. No Note was published."
+  );
 
 } finally {
   await browser.close();
