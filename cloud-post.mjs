@@ -133,6 +133,15 @@ const sessionJson = gunzipSync(
 
 const storageState = JSON.parse(sessionJson);
 
+// Remove cookie fields that may be rejected by the cloud Chromium browser.
+storageState.cookies = storageState.cookies
+  .filter(cookie => !cookie.partitionKey)
+  .map(({ _crHasCrossSiteAncestor, ...cookie }) => cookie);
+
+console.log(
+  `Loaded ${storageState.cookies.length} compatible session cookies.`
+);
+
 const browser = await chromium.launch({
   headless: true
 });
@@ -205,3 +214,4 @@ try {
 } finally {
   await browser.close();
 }
+
