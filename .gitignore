@@ -1,0 +1,10 @@
+﻿.env
+.env.*
+!.env.example
+brave-profile/
+node_modules/
+notes-history.json
+*.log
+.auto-loop.lock
+
+substack-session.json
