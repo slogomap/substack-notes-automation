@@ -1,9 +1,8 @@
 
+
 name: Substack Automatic Publishing
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -31,17 +30,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Generate and publish Substack Note
+      - name: Generate and send Note to Buffer
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SUBSTACK_SESSION_PART_1: ${{ secrets.SUBSTACK_SESSION_PART_1 }}
-          SUBSTACK_SESSION_PART_2: ${{ secrets.SUBSTACK_SESSION_PART_2 }}
-          SUBSTACK_SESSION_PART_3: ${{ secrets.SUBSTACK_SESSION_PART_3 }}
-          SUBSTACK_SESSION_PART_4: ${{ secrets.SUBSTACK_SESSION_PART_4 }}
-        run: node cloud-post.mjs
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: node buffer-post.mjs
 
       - name: Save posting history
         run: |
